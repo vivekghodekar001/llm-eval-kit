@@ -1,6 +1,16 @@
-# llm-eval-kit
+<p align="center"><img src="assets/banner.png" alt="llm-eval-kit banner" width="100%"></p>
 
-**A lightweight LLM output evaluation harness — exact-match, token-F1, and safety/quality checks with an aggregate score report.**
+<h1 align="center">llm-eval-kit</h1>
+<p align="center"><b>A lightweight LLM output evaluation harness — exact-match, token-F1, and safety/quality checks with an aggregate score report.</b></p>
+
+<p align="center">
+  <a href="https://github.com/vivekghodekar001/llm-eval-kit/actions/workflows/ci.yml"><img src="https://github.com/vivekghodekar001/llm-eval-kit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/python-3.11-blue" alt="Python 3.11">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
+  <a href="https://llm-eval-kit.vercel.app"><img src="https://img.shields.io/badge/demo-live-brightgreen" alt="Live demo"></a>
+</p>
+
+<p align="center">🚀 <b>Live demo:</b> <a href="https://llm-eval-kit.vercel.app">https://llm-eval-kit.vercel.app</a></p>
 
 ## Features
 - Normalized exact-match and token-level F1 against expected answers
@@ -18,7 +28,7 @@ samples (prompt, expected, response)
 
 ## Quickstart
 ```bash
-git clone <this-repo-url>
+git clone https://github.com/vivekghodekar001/llm-eval-kit.git
 cd llm-eval-kit
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt pytest
@@ -55,3 +65,7 @@ Tests: 4 passed.
 
 ## Tech stack
 Python, NumPy, pytest. MIT license.
+
+---
+
+<p align="right"><sub>Demo project · synthetic/bundled data · metrics measured from local runs</sub></p>
