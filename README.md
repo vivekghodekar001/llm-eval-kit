@@ -27,6 +27,7 @@ An evaluation harness for LLM outputs: exact-match and token-F1 against human go
 - PII and unsafe-content checks
 - Token-overlap highlighting in the demo
 - Downloadable JSON evaluation reports
+- Input-first: enter your own question, expected answer, and response to score
 
 ## Architecture
 

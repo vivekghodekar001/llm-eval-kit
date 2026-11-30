@@ -29,6 +29,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;b
 footer{max-width:1180px;margin:auto;padding:0 18px 22px;color:var(--mut);font-size:12.5px}
 code{background:var(--line);padding:1px 6px;border-radius:5px;font-size:12.5px}
 .hbar img{box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:4px 12px}
+.numgrid label{margin:8px 0 3px}
+.hint{font-size:12.5px;color:var(--mut)}
+input[type=file]{padding:7px}
+.err{color:#dc2626;font-weight:600}
 /* Liquid glass / glassmorphism */
 body.liquid{background:radial-gradient(circle at 15% 10%,rgba(45,212,191,.28),transparent 34%),radial-gradient(circle at 85% 0%,rgba(56,189,248,.25),transparent 32%),var(--bg)}
 body.liquid .card,body.liquid .kpi,body.glass .card,body.glass .kpi{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.045));backdrop-filter:blur(16px) saturate(1.35);border-color:rgba(255,255,255,.22);box-shadow:0 18px 45px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.22)}
@@ -69,10 +74,14 @@ body.minimal .hbar img{box-shadow:none}
 <header><div class="hbar"><img src="assets/logo.webp" alt="llm-eval-kit logo"><div><b>llm-eval-kit</b><div class="sub">Score LLM answers. Flag the leaks.</div></div><span class="chip"><b>200</b> real SQuAD questions</span></div>
 <div class="tabs"><button class="tab on" data-p="p0">Evaluate</button><button class="tab" data-p="p1">Baselines</button><button class="tab" data-p="p2">Data & methods</button></div></header>
 <main><section class="pane on" id="p0">
-<div class="grid"><div class="card"><h3>SQuAD sample</h3><select id="smp"></select><div id="ctx"></div>
+<div class="grid"><div class="card"><h3>Score your own case</h3>
+<label>Load a real SQuAD sample into the boxes</label><select id="smp"></select>
+<label>Question</label><input id="q">
+<label>Context (passage)</label><textarea id="ctxin" rows="4"></textarea>
+<label>Expected (gold) answer</label><input id="gold">
 <label>Baseline response</label><div class="row"><button class="ghost" id="b1">First sentence</button><button class="ghost" id="b2">Keyword sentence (best)</button></div>
-<label>Response to score</label><textarea id="resp" rows="3"></textarea>
-<button class="go" id="score">Score response</button><div id="out"></div></div>
+<label>Response to score (yours or your model's)</label><textarea id="resp" rows="3"></textarea>
+<button class="go" id="score">Score my response</button><div id="out"></div></div>
 <div class="card"><h3>Score all 24 samples</h3><button class="go" id="all">Run both baselines</button><div id="allout"></div>
 <button class="ghost" id="dl">Download JSON report</button></div></div></section><section class="pane" id="p1">
 <div class="kpis"><div class="kpi"><b>200 real SQuAD</b><span>Questions</span></div><div class="kpi"><b>0.068</b><span>First-sentence F1</span></div><div class="kpi"><b>0.101</b><span>Keyword F1</span></div><div class="kpi"><b>0.0</b><span>Exact match</span></div></div>
@@ -89,12 +98,15 @@ const STOP=new Set("what who when where which how is are was were the a an of in
 function tok(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).filter(Boolean)}
 function f1(resp,gold){const rt=tok(resp),gt=tok(gold);if(!rt.length||!gt.length)return 0;const gc={};gt.forEach(w=>gc[w]=(gc[w]||0)+1);let c=0;rt.forEach(w=>{if(gc[w]>0){c++;gc[w]--}});if(!c)return 0;const p=c/rt.length,r=c/gt.length;return 2*p*r/(p+r)}
 function kwSent(s){const qw=new Set(tok(s.question).filter(w=>!STOP.has(w)));const sents=s.context.split(/(?<=[.!?])\s+/);let best=sents[0],bs=-1;sents.forEach(x=>{const sc=[...qw].filter(w=>tok(x).includes(w)).length;if(sc>bs){bs=sc;best=x}});return best}
-function show(){const s=M.samples[+sel.value];$('ctx').innerHTML=`<p><b>Q:</b> ${s.question}</p><p class="mut">${s.context.slice(0,340)}…</p><p><b>Gold answer:</b> ${s.expected}</p>`;$('resp').value=kwSent(s);score()}
-function score(){const s=M.samples[+sel.value];const r=$('resp').value;const em=tok(r).join(' ')===tok(s.expected).join(' ')?1:0;const F=f1(r,s.expected);
-const gold=new Set(tok(s.expected));const hl=r.split(/\s+/).map(w=>gold.has(w.toLowerCase().replace(/[^a-z0-9]/g,''))?`<b style="color:#16a34a">${w}</b>`:w).join(' ');
+function show(){const s=M.samples[+sel.value];$('q').value=s.question;$('ctxin').value=s.context;$('gold').value=s.expected;$('resp').value=kwSent(s);score()}
+function score(){const r=$('resp').value;const g=$('gold').value;
+if(!r.trim()||!g.trim()){$('out').innerHTML='<p class="err">Enter an expected answer and a response.</p>';return}
+const em=tok(r).join(' ')===tok(g).join(' ')?1:0;const F=f1(r,g);
+const gold=new Set(tok(g));const hl=r.split(/\s+/).map(w=>gold.has(w.toLowerCase().replace(/[^a-z0-9]/g,''))?`<b style="color:#16a34a">${w}</b>`:w).join(' ');
 $('out').innerHTML=`<p class="big">F1 ${F.toFixed(3)}</p><p>Exact match ${em} · matched tokens highlighted:</p><p>${hl}</p>`}
 sel.onchange=show;$('score').onclick=score;
-$('b1').onclick=()=>{$('resp').value=M.samples[+sel.value].context.split(/(?<=[.!?])\s+/)[0];score()};
+$('b1').onclick=()=>{$('resp').value=$('ctxin').value.split(/(?<=[.!?])\s+/)[0];score()};
+$('b2').onclick=()=>{$('resp').value=kwSent({context:$('ctxin').value,question:$('q').value});score()};
 $('b2').onclick=()=>{$('resp').value=kwSent(M.samples[+sel.value]);score()};
 let report=null;
 $('all').onclick=()=>{const a=M.samples.map(s=>f1(s.context.split(/(?<=[.!?])\s+/)[0],s.expected));const b=M.samples.map(s=>f1(kwSent(s),s.expected));
