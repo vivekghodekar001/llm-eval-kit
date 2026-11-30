@@ -1,5 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>llm-eval-kit</title><style>:root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--acc:#65a30d;--hdr:rgba(248,250,252,.94)}
+<title>llm-eval-kit — QA Evaluation</title>
+<meta name="description" content="Evaluate question-answering output with exact-match and token-F1 metrics on SQuAD-style questions.">
+<link rel="icon" href="assets/logo.webp">
+<style>:root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--acc:#65a30d;--hdr:rgba(248,250,252,.94)}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}
 header{position:sticky;top:0;z-index:10;background:var(--hdr);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .hbar{max-width:1180px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 18px}
@@ -72,18 +75,18 @@ body.minimal .card,body.minimal .kpi{box-shadow:none;border-radius:12px}
 body.minimal .hbar img{box-shadow:none}
 </style></head><body class="brutal bento">
 <header><div class="hbar"><img src="assets/logo.webp" alt="llm-eval-kit logo"><div><b>llm-eval-kit</b><div class="sub">Score LLM answers. Flag the leaks.</div></div><span class="chip"><b>200</b> real SQuAD questions</span></div>
-<div class="tabs"><button class="tab on" data-p="p0">Evaluate</button><button class="tab" data-p="p1">Baselines</button><button class="tab" data-p="p2">Data & methods</button></div></header>
+<div class="tabs"><button type="button" class="tab on" data-p="p0">Evaluate</button><button type="button" class="tab" data-p="p1">Baselines</button><button type="button" class="tab" data-p="p2">Data & methods</button></div></header>
 <main><section class="pane on" id="p0">
 <div class="grid"><div class="card"><h3>Score your own case</h3>
 <label>Load a real SQuAD sample into the boxes</label><select id="smp"></select>
 <label>Question</label><input id="q">
 <label>Context (passage)</label><textarea id="ctxin" rows="4"></textarea>
 <label>Expected (gold) answer</label><input id="gold">
-<label>Baseline response</label><div class="row"><button class="ghost" id="b1">First sentence</button><button class="ghost" id="b2">Keyword sentence (best)</button></div>
+<label>Baseline response</label><div class="row"><button type="button" class="ghost" id="b1">First sentence</button><button type="button" class="ghost" id="b2">Keyword sentence (best)</button></div>
 <label>Response to score (yours or your model's)</label><textarea id="resp" rows="3"></textarea>
-<button class="go" id="score">Score my response</button><div id="out"></div></div>
-<div class="card"><h3>Score all 24 samples</h3><button class="go" id="all">Run both baselines</button><div id="allout"></div>
-<button class="ghost" id="dl">Download JSON report</button></div></div></section><section class="pane" id="p1">
+<button type="button" class="go" id="score">Score my response</button><div id="out"></div></div>
+<div class="card"><h3>Score all 24 samples</h3><button type="button" class="go" id="all">Run both baselines</button><div id="allout"></div>
+<button type="button" class="ghost" id="dl">Download JSON report</button></div></div></section><section class="pane" id="p1">
 <div class="kpis"><div class="kpi"><b>200 real SQuAD</b><span>Questions</span></div><div class="kpi"><b>0.068</b><span>First-sentence F1</span></div><div class="kpi"><b>0.101</b><span>Keyword F1</span></div><div class="kpi"><b>0.0</b><span>Exact match</span></div></div>
 <div class="card" style="margin-top:14px"><h3>Why scores look low</h3><p>SQuAD gold answers are short spans ("Denver Broncos"); sentence-length responses share few tokens, so lexical F1 is strict by design. The harness measures exactly that gap — it is an evaluation tool, not a QA model. Exact-match 0.0 is the honest result for extractive baselines.</p></div></section><section class="pane" id="p2">
 <div class="card"><h3>Dataset</h3><p><b>SQuAD validation (first 200)</b> — Real Wikipedia reading-comprehension questions with human-written gold answers. Source: <a href="https://huggingface.co/datasets/rajpurkar/squad">SQuAD</a>.</p>
